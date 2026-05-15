@@ -1,0 +1,326 @@
+import { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  Platform,
+} from "react-native";
+import axios from "axios";
+import { API_BASE_URL } from "../config";
+import DiseaseCard from "../components/DiseaseCard";
+
+export default function ResultScreen({ route, navigation }) {
+  const { imageUri } = route.params;
+  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    analyzeImage();
+  }, []);
+
+  async function analyzeImage() {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const filename = imageUri.split("/").pop() || "plant.jpg";
+      const ext = filename.split(".").pop()?.toLowerCase() || "jpg";
+      const mimeType = ext === "png" ? "image/png" : "image/jpeg";
+
+      const formData = new FormData();
+
+      if (Platform.OS === "web") {
+        // On web, imageUri is a blob: URL — fetch it and wrap in a File object.
+        // Also do NOT set Content-Type manually: the browser must generate the
+        // multipart boundary automatically, or FastAPI won't parse the body.
+        const res = await fetch(imageUri);
+        const blob = await res.blob();
+        formData.append("image", new File([blob], filename, { type: mimeType }));
+
+        const response = await axios.post(`${API_BASE_URL}/api/analyze`, formData, {
+          timeout: 30000,
+        });
+        setResult(response.data);
+      } else {
+        // On native, React Native's FormData accepts the {uri, name, type} shorthand.
+        formData.append("image", { uri: imageUri, name: filename, type: mimeType });
+
+        const response = await axios.post(`${API_BASE_URL}/api/analyze`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+          timeout: 30000,
+        });
+        setResult(response.data);
+      }
+    } catch (e) {
+      const message =
+        e?.response?.data?.detail ||
+        e?.message ||
+        "Erro ao conectar com o servidor";
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#1a7a4a" />
+        <Text style={styles.loadingText}>Analisando planta…</Text>
+        <Text style={styles.loadingSubtext}>
+          Consultando PlantNet e Kindwise
+        </Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centered}>
+        <Text style={styles.errorIcon}>⚠️</Text>
+        <Text style={styles.errorTitle}>Erro na análise</Text>
+        <Text style={styles.errorText}>{error}</Text>
+        <TouchableOpacity style={styles.retryBtn} onPress={analyzeImage}>
+          <Text style={styles.retryText}>Tentar novamente</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={styles.backText}>Voltar</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const species = result?.species || {};
+  const health = result?.health || {};
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      {/* Imagem analisada */}
+      <Image source={{ uri: imageUri }} style={styles.plantImage} resizeMode="cover" />
+
+      {/* === ESPÉCIE === */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>🌱 Identificação da Espécie</Text>
+
+        {species.identified ? (
+          <>
+            <Text style={styles.speciesName}>{species.scientific_name}</Text>
+            {species.common_names?.length > 0 && (
+              <Text style={styles.commonName}>
+                {species.common_names.slice(0, 3).join(" · ")}
+              </Text>
+            )}
+            <View style={styles.row}>
+              <Chip label={`Família: ${species.family}`} />
+              <Chip label={`Gênero: ${species.genus}`} />
+            </View>
+            <ConfidenceBar value={species.confidence} />
+
+            {species.top_results?.length > 1 && (
+              <View style={styles.altResults}>
+                <Text style={styles.altTitle}>Outras possibilidades:</Text>
+                {species.top_results.slice(1).map((r, i) => (
+                  <Text key={i} style={styles.altItem}>
+                    • {r.scientific_name}{" "}
+                    <Text style={styles.altConf}>({r.confidence}%)</Text>
+                  </Text>
+                ))}
+              </View>
+            )}
+          </>
+        ) : (
+          <Text style={styles.notFound}>
+            {species.error || "Espécie não identificada"}
+          </Text>
+        )}
+      </View>
+
+      {/* === SAÚDE / DOENÇAS === */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>🔬 Diagnóstico de Saúde</Text>
+
+        {health.is_healthy === null ? (
+          <Text style={styles.notFound}>
+            {health.error || "Diagnóstico indisponível"}
+          </Text>
+        ) : (
+          <>
+            <View
+              style={[
+                styles.healthBadge,
+                health.is_healthy ? styles.healthy : styles.unhealthy,
+              ]}
+            >
+              <Text style={styles.healthBadgeText}>
+                {health.is_healthy
+                  ? `✅ Planta saudável (${health.healthy_probability}%)`
+                  : `⚠️ Problemas detectados (saúde: ${health.healthy_probability}%)`}
+              </Text>
+            </View>
+
+            {!health.is_healthy && health.diseases?.length > 0 && (
+              <View style={styles.diseasesList}>
+                {health.diseases.map((disease, i) => (
+                  <DiseaseCard key={i} disease={disease} />
+                ))}
+              </View>
+            )}
+          </>
+        )}
+      </View>
+
+      {/* Ações */}
+      <TouchableOpacity
+        style={styles.newAnalysisBtn}
+        onPress={() => navigation.navigate("Home")}
+      >
+        <Text style={styles.newAnalysisText}>Nova Análise</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}
+
+function Chip({ label }) {
+  return (
+    <View style={styles.chip}>
+      <Text style={styles.chipText}>{label}</Text>
+    </View>
+  );
+}
+
+function ConfidenceBar({ value }) {
+  const pct = Math.min(Math.max(value, 0), 100);
+  const color = pct >= 70 ? "#1a7a4a" : pct >= 40 ? "#e6a817" : "#d9534f";
+  return (
+    <View style={styles.confContainer}>
+      <Text style={styles.confLabel}>Confiança: {pct}%</Text>
+      <View style={styles.confTrack}>
+        <View style={[styles.confFill, { width: `${pct}%`, backgroundColor: color }]} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#f0f7f4" },
+  content: { padding: 16, paddingBottom: 40 },
+  centered: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 32,
+    backgroundColor: "#f0f7f4",
+  },
+  plantImage: {
+    width: "100%",
+    height: 220,
+    borderRadius: 16,
+    marginBottom: 16,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 16,
+    ...Platform.select({
+      web: { boxShadow: "0px 1px 4px rgba(0,0,0,0.08)" },
+      default: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 2,
+      },
+    }),
+  },
+  cardTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#1a7a4a",
+    marginBottom: 14,
+  },
+  speciesName: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#1a2e22",
+    fontStyle: "italic",
+    marginBottom: 4,
+  },
+  commonName: {
+    fontSize: 15,
+    color: "#5a7a68",
+    marginBottom: 12,
+  },
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 12,
+  },
+  chip: {
+    backgroundColor: "#e8f5ee",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+  },
+  chipText: {
+    fontSize: 12,
+    color: "#1a7a4a",
+    fontWeight: "600",
+  },
+  confContainer: { marginTop: 4 },
+  confLabel: { fontSize: 13, color: "#5a7a68", marginBottom: 6 },
+  confTrack: {
+    height: 8,
+    backgroundColor: "#e0ede7",
+    borderRadius: 4,
+    overflow: "hidden",
+  },
+  confFill: { height: 8, borderRadius: 4 },
+  altResults: { marginTop: 14, borderTopWidth: 1, borderTopColor: "#e8f0ec", paddingTop: 12 },
+  altTitle: { fontSize: 13, color: "#8aaa99", marginBottom: 6 },
+  altItem: { fontSize: 14, color: "#3a5a4a", marginBottom: 3 },
+  altConf: { color: "#8aaa99" },
+  notFound: { fontSize: 15, color: "#8aaa99", fontStyle: "italic" },
+  healthBadge: {
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+  healthy: { backgroundColor: "#e8f5ee" },
+  unhealthy: { backgroundColor: "#fff3e0" },
+  healthBadgeText: { fontSize: 15, fontWeight: "700", color: "#1a2e22" },
+  diseasesList: { gap: 10 },
+  newAnalysisBtn: {
+    backgroundColor: "#1a7a4a",
+    paddingVertical: 18,
+    borderRadius: 16,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  newAnalysisText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  loadingText: { marginTop: 20, fontSize: 18, fontWeight: "700", color: "#1a7a4a" },
+  loadingSubtext: { marginTop: 8, fontSize: 14, color: "#8aaa99" },
+  errorIcon: { fontSize: 48 },
+  errorTitle: { fontSize: 20, fontWeight: "700", color: "#d9534f", marginTop: 12 },
+  errorText: { fontSize: 14, color: "#5a7a68", textAlign: "center", marginTop: 8, marginBottom: 24 },
+  retryBtn: {
+    backgroundColor: "#1a7a4a",
+    paddingHorizontal: 32,
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+  retryText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  backBtn: { paddingVertical: 10 },
+  backText: { color: "#8aaa99", fontSize: 15 },
+});

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python --version)",
+      "PowerShell(pip --version)",
+      "WebFetch(domain:expo.dev)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ]
+  }
+}

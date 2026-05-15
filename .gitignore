@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+backend/.env
+
+# Node / Expo
+node_modules/
+frontend/.expo/
+frontend/dist/
+frontend/web-build/
+*.orig.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests / temp images
+*.jpg
+*.jpeg
+*.png
+!assets/
