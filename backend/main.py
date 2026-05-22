@@ -62,9 +62,11 @@ async def analyze_plant(image: UploadFile = File(...)):
     else:
         species_result = {"identified": False, "error": "PlantNet API key not configured"}
 
-    # --- Kindwise: disease diagnosis ---
+    # --- Kindwise: disease diagnosis (only if species was identified) ---
     disease_result = {}
-    if KINDWISE_API_KEY:
+    if not species_result.get("identified"):
+        disease_result = {"is_healthy": None, "error": "Espécie não identificada — diagnóstico não realizado"}
+    elif KINDWISE_API_KEY:
         try:
             disease_result = await diagnose_disease(image_bytes, KINDWISE_API_KEY)
         except Exception as e:

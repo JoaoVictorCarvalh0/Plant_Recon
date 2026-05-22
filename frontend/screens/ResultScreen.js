@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -13,20 +13,35 @@ import {
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 import DiseaseCard from "../components/DiseaseCard";
+import { saveAnalysis } from "../services/historyService";
 
 export default function ResultScreen({ route, navigation }) {
   const { imageUri } = route.params;
-  const [loading, setLoading] = useState(true);
+  const [confirmed, setConfirmed] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const mountedRef = useRef(true);
+  const cancelRef = useRef(null);
 
   useEffect(() => {
-    analyzeImage();
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cancelRef.current?.();
+    };
   }, []);
+
+  useEffect(() => {
+    if (confirmed) analyzeImage();
+  }, [confirmed]);
 
   async function analyzeImage() {
     setLoading(true);
     setError(null);
+
+    const source = axios.CancelToken.source();
+    cancelRef.current = () => source.cancel("unmounted");
 
     try {
       const filename = imageUri.split("/").pop() || "plant.jpg";
@@ -36,36 +51,60 @@ export default function ResultScreen({ route, navigation }) {
       const formData = new FormData();
 
       if (Platform.OS === "web") {
-        // On web, imageUri is a blob: URL — fetch it and wrap in a File object.
-        // Also do NOT set Content-Type manually: the browser must generate the
-        // multipart boundary automatically, or FastAPI won't parse the body.
         const res = await fetch(imageUri);
         const blob = await res.blob();
         formData.append("image", new File([blob], filename, { type: mimeType }));
 
         const response = await axios.post(`${API_BASE_URL}/api/analyze`, formData, {
+          cancelToken: source.token,
           timeout: 30000,
         });
+        if (!mountedRef.current) return;
         setResult(response.data);
+        saveAnalysis({ imageUri, species: response.data.species, health: response.data.health }).catch(() => {});
       } else {
-        // On native, React Native's FormData accepts the {uri, name, type} shorthand.
         formData.append("image", { uri: imageUri, name: filename, type: mimeType });
 
         const response = await axios.post(`${API_BASE_URL}/api/analyze`, formData, {
           headers: { "Content-Type": "multipart/form-data" },
+          cancelToken: source.token,
           timeout: 30000,
         });
+        if (!mountedRef.current) return;
         setResult(response.data);
+        saveAnalysis({ imageUri, species: response.data.species, health: response.data.health }).catch(() => {});
       }
     } catch (e) {
+      if (axios.isCancel(e)) return;
+      if (!mountedRef.current) return;
       const message =
         e?.response?.data?.detail ||
         e?.message ||
         "Erro ao conectar com o servidor";
       setError(message);
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
+  }
+
+  if (!confirmed) {
+    return (
+      <View style={styles.confirmContainer}>
+        <Image source={{ uri: imageUri }} style={styles.confirmImage} resizeMode="cover" />
+        <View style={styles.confirmCard}>
+          <Text style={styles.confirmTitle}>Enviar para análise?</Text>
+          <Text style={styles.confirmSub}>
+            A imagem será enviada para identificação de espécie e diagnóstico de saúde.
+          </Text>
+          <TouchableOpacity style={styles.confirmBtn} onPress={() => setConfirmed(true)}>
+            <Text style={styles.confirmBtnText}>🔬 Analisar agora</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.cancelBtn} onPress={() => navigation.goBack()}>
+            <Text style={styles.cancelBtnText}>Escolher outra foto</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
   }
 
   if (loading) {
@@ -211,6 +250,33 @@ function ConfidenceBar({ value }) {
 }
 
 const styles = StyleSheet.create({
+  confirmContainer: { flex: 1, backgroundColor: "#f0f7f4" },
+  confirmImage: { width: "100%", height: "55%" },
+  confirmCard: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: 28,
+    marginTop: -20,
+    gap: 12,
+    ...Platform.select({
+      web: { boxShadow: "0px -2px 12px rgba(0,0,0,0.08)" },
+      default: { elevation: 8, shadowColor: "#000", shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+    }),
+  },
+  confirmTitle: { fontSize: 22, fontWeight: "800", color: "#1a2e22", textAlign: "center" },
+  confirmSub: { fontSize: 14, color: "#5a7a68", textAlign: "center", lineHeight: 20 },
+  confirmBtn: {
+    backgroundColor: "#1a7a4a",
+    paddingVertical: 16,
+    borderRadius: 16,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  confirmBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  cancelBtn: { alignItems: "center", paddingVertical: 12 },
+  cancelBtnText: { color: "#8aaa99", fontSize: 15 },
   container: { flex: 1, backgroundColor: "#f0f7f4" },
   content: { padding: 16, paddingBottom: 40 },
   centered: {

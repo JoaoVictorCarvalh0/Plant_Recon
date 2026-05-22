@@ -37,7 +37,7 @@ export default function CameraScreen({ navigation }) {
         quality: 0.85,
         skipProcessing: false,
       });
-      navigation.navigate("Result", { imageUri: photo.uri });
+      navigation.push("Result", { imageUri: photo.uri });
     } catch (e) {
       Alert.alert("Erro", "Não foi possível tirar a foto. Tente novamente.");
     }

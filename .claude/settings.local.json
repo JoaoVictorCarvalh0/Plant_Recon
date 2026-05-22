@@ -4,7 +4,11 @@
       "PowerShell(python --version)",
       "PowerShell(pip --version)",
       "WebFetch(domain:expo.dev)",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(npm install *)",
+      "Bash(ipconfig)",
+      "Bash(python3 -c ' *)",
+      "Bash(python -c ' *)"
     ]
   }
 }
