@@ -1,6 +1,4 @@
 import httpx
-import base64
-from pathlib import Path
 
 
 PLANTNET_BASE_URL = "https://my-api.plantnet.org/v2/identify/all"

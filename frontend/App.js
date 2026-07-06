@@ -54,7 +54,7 @@ export default function App() {
           name="Reconhecimento"
           component={ReconhecimentoStack}
           options={{
-            tabBarIcon: ({ focused }) => (
+            tabBarIcon: () => (
               <Text style={{ fontSize: 24, lineHeight: 28 }}>🌿</Text>
             ),
           }}
@@ -66,7 +66,7 @@ export default function App() {
             headerShown: true,
             ...HEADER_OPTS,
             headerStyle: { backgroundColor: "#1a7a4a" },
-            tabBarIcon: ({ focused }) => (
+            tabBarIcon: () => (
               <Text style={{ fontSize: 24, lineHeight: 28 }}>🕐</Text>
             ),
           }}

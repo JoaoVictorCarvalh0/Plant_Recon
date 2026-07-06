@@ -47,7 +47,7 @@ async def analyze_plant(image: UploadFile = File(...)):
 
     image_bytes = await image.read()
     if len(image_bytes) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=400, detail="Image too large (max 10MB)")
+        raise HTTPException(status_code=413, detail="Image too large (max 10MB)")
 
     errors = {}
 
@@ -89,6 +89,8 @@ async def analyze_species_only(image: UploadFile = File(...)):
         raise HTTPException(status_code=503, detail="PlantNet API key not configured")
 
     image_bytes = await image.read()
+    if len(image_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="Image too large (max 10MB)")
     try:
         result = await identify_plant(image_bytes, image.filename or "plant.jpg", PLANTNET_API_KEY)
         return result
@@ -103,6 +105,8 @@ async def analyze_disease_only(image: UploadFile = File(...)):
         raise HTTPException(status_code=503, detail="Kindwise API key not configured")
 
     image_bytes = await image.read()
+    if len(image_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="Image too large (max 10MB)")
     try:
         result = await diagnose_disease(image_bytes, KINDWISE_API_KEY)
         return result
