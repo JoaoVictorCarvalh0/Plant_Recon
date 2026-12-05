@@ -22,7 +22,7 @@ const HEADER_OPTS = {
 function ReconhecimentoStack() {
   return (
     <Stack.Navigator screenOptions={HEADER_OPTS}>
-      <Stack.Screen name="Home" component={HomeScreen} options={{ title: "Plant Recon" }} />
+      <Stack.Screen name="Home" component={HomeScreen} options={{ title: "Olho Verde" }} />
       <Stack.Screen name="Camera" component={CameraScreen} options={{ title: "Fotografar Planta" }} />
       <Stack.Screen name="Result" component={ResultScreen} options={{ title: "Resultado da Análise" }} />
     </Stack.Navigator>
@@ -46,7 +46,7 @@ export default function App() {
             paddingBottom: 10,
             paddingTop: 6,
           },
-          tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+          tabBarLabelStyle: { fontSize: 14, fontWeight: "600" },
           tabBarIconStyle: { marginBottom: 0 },
         }}
       >
@@ -55,7 +55,7 @@ export default function App() {
           component={ReconhecimentoStack}
           options={{
             tabBarIcon: () => (
-              <Text style={{ fontSize: 24, lineHeight: 28 }}>🌿</Text>
+              <Text style={{ fontSize: 24, lineHeight: 28 }}>🌶️</Text>
             ),
           }}
         />

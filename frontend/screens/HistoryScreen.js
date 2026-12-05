@@ -90,7 +90,7 @@ export default function HistoryScreen() {
                   <Text style={styles.dateText}>{formatDate(item.date)}</Text>
                 </View>
                 <Text style={styles.cardSpecies} numberOfLines={1}>
-                  {item.species?.scientific_name || "Espécie não identificada"}
+                  {item.species?.scientific_name || "Pimenta não identificada"}
                 </Text>
                 {item.species?.common_names?.[0] ? (
                   <Text style={styles.cardCommon} numberOfLines={1}>
@@ -183,7 +183,7 @@ export default function HistoryScreen() {
                     </Text>
                   </>
                 ) : (
-                  <Text style={styles.notFound}>Espécie não identificada</Text>
+                  <Text style={styles.notFound}>Pimenta não identificada</Text>
                 )}
               </View>
 
@@ -265,13 +265,13 @@ const styles = StyleSheet.create({
   dotOrange: { backgroundColor: "#e6a817" },
   dotGray: { backgroundColor: "#ccc" },
   cardSpecies: { fontSize: 16, fontWeight: "700", color: "#1a2e22", fontStyle: "italic" },
-  cardCommon: { fontSize: 13, color: "#5a7a68" },
+  cardCommon: { fontSize: 15, color: "#5a7a68" },
   badge: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, marginTop: 2 },
   badgeGreen: { backgroundColor: "#e8f5ee" },
   badgeOrange: { backgroundColor: "#fff3e0" },
   badgeGray: { backgroundColor: "#f0f0f0" },
-  badgeText: { fontSize: 12, fontWeight: "600", color: "#3a5a4a" },
-  dateText: { fontSize: 11, color: "#aaa" },
+  badgeText: { fontSize: 14, fontWeight: "600", color: "#3a5a4a" },
+  dateText: { fontSize: 13, color: "#aaa" },
   trashBtn: {
     justifyContent: "center",
     alignItems: "center",
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   empty: { flex: 1, justifyContent: "center", alignItems: "center", padding: 40, backgroundColor: "#f0f7f4" },
   emptyIcon: { fontSize: 64, marginBottom: 16 },
   emptyTitle: { fontSize: 20, fontWeight: "700", color: "#1a7a4a", marginBottom: 8 },
-  emptyText: { fontSize: 14, color: "#8aaa99", textAlign: "center", lineHeight: 20 },
+  emptyText: { fontSize: 16, color: "#8aaa99", textAlign: "center", lineHeight: 22 },
 
   // Modal
   modal: { flex: 1, backgroundColor: "#f0f7f4" },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   closeBtn: { fontSize: 20, color: "#fff", fontWeight: "600" },
   modalContent: { padding: 16, paddingBottom: 40 },
   modalImage: { width: "100%", height: 220, borderRadius: 16, marginBottom: 8 },
-  modalDate: { fontSize: 12, color: "#8aaa99", marginBottom: 16, textAlign: "center" },
+  modalDate: { fontSize: 14, color: "#8aaa99", marginBottom: 16, textAlign: "center" },
   section: {
     backgroundColor: "#fff",
     borderRadius: 16,
@@ -349,13 +349,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 16, fontWeight: "700", color: "#1a7a4a", marginBottom: 4 },
   speciesName: { fontSize: 20, fontWeight: "800", color: "#1a2e22", fontStyle: "italic" },
-  commonName: { fontSize: 14, color: "#5a7a68" },
-  confText: { fontSize: 13, color: "#8aaa99" },
-  notFound: { fontSize: 14, color: "#8aaa99", fontStyle: "italic" },
+  commonName: { fontSize: 16, color: "#5a7a68" },
+  confText: { fontSize: 15, color: "#8aaa99" },
+  notFound: { fontSize: 16, color: "#8aaa99", fontStyle: "italic" },
   healthChip: { padding: 12, borderRadius: 10, marginBottom: 8 },
   chipGreen: { backgroundColor: "#e8f5ee" },
   chipOrange: { backgroundColor: "#fff3e0" },
-  chipText: { fontSize: 14, fontWeight: "700", color: "#1a2e22" },
+  chipText: { fontSize: 16, fontWeight: "700", color: "#1a2e22" },
   deleteBtn: {
     margin: 16,
     padding: 16,

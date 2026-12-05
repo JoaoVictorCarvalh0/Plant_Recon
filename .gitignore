@@ -5,6 +5,12 @@ __pycache__/
 .venv/
 venv/
 backend/.env
+.env
+.pytest_cache/
+*.log
+
+# Claude Code (configurações locais e histórico da sessão)
+.claude/
 
 # Node / Expo
 node_modules/
@@ -17,8 +23,9 @@ frontend/web-build/
 .DS_Store
 Thumbs.db
 
-# Tests / temp images
+# Tests / temp images (inclui fotos de familiares em backend/avaliacao/fotos)
 *.jpg
 *.jpeg
 *.png
-!assets/
+# Ícone do app precisa ir para o repositório
+!frontend/assets/*.png

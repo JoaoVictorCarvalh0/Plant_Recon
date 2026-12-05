@@ -23,6 +23,7 @@ async def diagnose_disease(image_bytes: bytes, api_key: str) -> dict:
     async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.post(
             KINDWISE_BASE_URL,
+            params={"details": "local_name,description,treatment,cause", "language": "pt"},
             headers={
                 "Api-Key": api_key,
                 "Content-Type": "application/json",
@@ -58,6 +59,7 @@ def _parse_kindwise_response(data: dict) -> dict:
         details = suggestion.get("details", {})
         diseases.append({
             "name": suggestion.get("name", ""),
+            "local_name": details.get("local_name") or suggestion.get("name", ""),
             "probability": round(suggestion.get("probability", 0) * 100, 1),
             "description": details.get("description", ""),
             "treatment": {

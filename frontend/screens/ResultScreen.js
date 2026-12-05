@@ -77,10 +77,16 @@ export default function ResultScreen({ route, navigation }) {
     } catch (e) {
       if (axios.isCancel(e)) return;
       if (!mountedRef.current) return;
-      const message =
-        e?.response?.data?.detail ||
-        e?.message ||
-        "Erro ao conectar com o servidor";
+      let message;
+      if (e?.code === "ECONNABORTED") {
+        message = "O servidor demorou demais para responder. Tente novamente.";
+      } else if (!e?.response) {
+        message = "Sem conexão com o servidor. Verifique a internet e se o servidor está ligado.";
+      } else if (typeof e.response.data?.detail === "string") {
+        message = e.response.data.detail;
+      } else {
+        message = `Erro no servidor (código ${e.response.status}). Tente novamente.`;
+      }
       setError(message);
     } finally {
       if (mountedRef.current) setLoading(false);
@@ -178,7 +184,7 @@ export default function ResultScreen({ route, navigation }) {
           </>
         ) : (
           <Text style={styles.notFound}>
-            {species.error || "Espécie não identificada"}
+            {species.error || "Pimenta não identificada"}
           </Text>
         )}
       </View>
@@ -266,7 +272,7 @@ const styles = StyleSheet.create({
     }),
   },
   confirmTitle: { fontSize: 22, fontWeight: "800", color: "#1a2e22", textAlign: "center" },
-  confirmSub: { fontSize: 14, color: "#5a7a68", textAlign: "center", lineHeight: 20 },
+  confirmSub: { fontSize: 16, color: "#5a7a68", textAlign: "center", lineHeight: 22 },
   confirmBtn: {
     backgroundColor: "#1a7a4a",
     paddingVertical: 16,
@@ -339,12 +345,12 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   chipText: {
-    fontSize: 12,
+    fontSize: 14,
     color: "#1a7a4a",
     fontWeight: "600",
   },
   confContainer: { marginTop: 4 },
-  confLabel: { fontSize: 13, color: "#5a7a68", marginBottom: 6 },
+  confLabel: { fontSize: 15, color: "#5a7a68", marginBottom: 6 },
   confTrack: {
     height: 8,
     backgroundColor: "#e0ede7",
@@ -353,8 +359,8 @@ const styles = StyleSheet.create({
   },
   confFill: { height: 8, borderRadius: 4 },
   altResults: { marginTop: 14, borderTopWidth: 1, borderTopColor: "#e8f0ec", paddingTop: 12 },
-  altTitle: { fontSize: 13, color: "#8aaa99", marginBottom: 6 },
-  altItem: { fontSize: 14, color: "#3a5a4a", marginBottom: 3 },
+  altTitle: { fontSize: 15, color: "#8aaa99", marginBottom: 6 },
+  altItem: { fontSize: 16, color: "#3a5a4a", marginBottom: 3 },
   altConf: { color: "#8aaa99" },
   notFound: { fontSize: 15, color: "#8aaa99", fontStyle: "italic" },
   healthBadge: {
@@ -375,10 +381,10 @@ const styles = StyleSheet.create({
   },
   newAnalysisText: { color: "#fff", fontSize: 17, fontWeight: "700" },
   loadingText: { marginTop: 20, fontSize: 18, fontWeight: "700", color: "#1a7a4a" },
-  loadingSubtext: { marginTop: 8, fontSize: 14, color: "#8aaa99" },
+  loadingSubtext: { marginTop: 8, fontSize: 16, color: "#8aaa99" },
   errorIcon: { fontSize: 48 },
   errorTitle: { fontSize: 20, fontWeight: "700", color: "#d9534f", marginTop: 12 },
-  errorText: { fontSize: 14, color: "#5a7a68", textAlign: "center", marginTop: 8, marginBottom: 24 },
+  errorText: { fontSize: 16, color: "#5a7a68", textAlign: "center", marginTop: 8, marginBottom: 24 },
   retryBtn: {
     backgroundColor: "#1a7a4a",
     paddingHorizontal: 32,

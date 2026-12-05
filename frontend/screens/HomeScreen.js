@@ -54,9 +54,9 @@ export default function HomeScreen({ navigation }) {
       {/* ── Hero ── */}
       <View style={styles.hero}>
         <View style={styles.heroIconWrap}>
-          <Text style={styles.heroIcon}>🌿</Text>
+          <Text style={styles.heroIcon}>🌶️</Text>
         </View>
-        <Text style={styles.heroTitle}>Plant Recon</Text>
+        <Text style={styles.heroTitle}>Olho Verde</Text>
         <Text style={styles.heroSub}>
           Identifique espécies e diagnostique doenças em pimentas com IA
         </Text>
@@ -120,9 +120,6 @@ export default function HomeScreen({ navigation }) {
           <View style={styles.tag}>
             <Text style={styles.tagText}>🌶 Pimenta</Text>
           </View>
-          <View style={[styles.tag, styles.tagFuture]}>
-            <Text style={[styles.tagText, styles.tagTextFuture]}>🍅 Tomate · em breve</Text>
-          </View>
         </View>
       </View>
     </ScrollView>
@@ -170,7 +167,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statNum: { fontSize: 16, fontWeight: "800", color: "#fff" },
-  statLabel: { fontSize: 13, color: "rgba(255,255,255,0.85)" },
+  statLabel: { fontSize: 15, color: "rgba(255,255,255,0.85)" },
 
   // Action cards
   actions: { gap: 14, marginBottom: 24 },
@@ -200,7 +197,7 @@ const styles = StyleSheet.create({
   actionText: { flex: 1 },
   actionTitle: { fontSize: 17, fontWeight: "700", color: "#fff" },
   titleDark: { color: "#1a2e22" },
-  actionDesc: { fontSize: 13, color: "rgba(255,255,255,0.75)", marginTop: 2 },
+  actionDesc: { fontSize: 15, color: "rgba(255,255,255,0.75)", marginTop: 2 },
   descDark: { color: "#6a9a7a" },
   actionArrow: { fontSize: 28, color: "rgba(255,255,255,0.6)", fontWeight: "300" },
   arrowDark: { color: "#c0d8c8" },
@@ -215,15 +212,13 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     gap: 6,
   },
-  tipLabel: { fontSize: 13, fontWeight: "700", color: "#8a6a10" },
-  tipText: { fontSize: 14, color: "#5a4a20", lineHeight: 20 },
+  tipLabel: { fontSize: 15, fontWeight: "700", color: "#8a6a10" },
+  tipText: { fontSize: 16, color: "#5a4a20", lineHeight: 22 },
 
   // Tags
   tags: { alignItems: "center", gap: 8 },
-  tagsLabel: { fontSize: 12, color: "#9ab8a8", fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5 },
+  tagsLabel: { fontSize: 14, color: "#9ab8a8", fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5 },
   tagRow: { flexDirection: "row", gap: 8, flexWrap: "wrap", justifyContent: "center" },
   tag: { backgroundColor: "#e8f5ee", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
-  tagText: { fontSize: 13, color: "#1a7a4a", fontWeight: "600" },
-  tagFuture: { backgroundColor: "#f5f5f5", borderWidth: 1, borderColor: "#e0e0e0", borderStyle: "dashed" },
-  tagTextFuture: { color: "#aaa", fontWeight: "500" },
+  tagText: { fontSize: 15, color: "#1a7a4a", fontWeight: "600" },
 });

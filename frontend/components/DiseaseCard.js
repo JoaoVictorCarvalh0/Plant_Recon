@@ -19,7 +19,7 @@ export default function DiseaseCard({ disease }) {
         activeOpacity={hasDetails ? 0.7 : 1}
       >
         <View style={styles.headerLeft}>
-          <Text style={styles.diseaseName}>{disease.name}</Text>
+          <Text style={styles.diseaseName}>{disease.local_name || disease.name}</Text>
           {disease.cause ? (
             <Text style={styles.cause}>Causa: {disease.cause}</Text>
           ) : null}
@@ -78,10 +78,10 @@ const styles = StyleSheet.create({
   },
   headerLeft: { flex: 1, marginRight: 8 },
   diseaseName: { fontSize: 15, fontWeight: "700", color: "#3a2e10" },
-  cause: { fontSize: 12, color: "#8a7a50", marginTop: 2 },
+  cause: { fontSize: 14, color: "#8a7a50", marginTop: 2 },
   headerRight: { alignItems: "flex-end" },
   probability: { fontSize: 18, fontWeight: "800", color: "#e6a817" },
-  chevron: { fontSize: 11, color: "#8a7a50", marginTop: 2 },
+  chevron: { fontSize: 13, color: "#8a7a50", marginTop: 2 },
   body: {
     borderTopWidth: 1,
     borderTopColor: "#f0e8d0",
@@ -90,12 +90,12 @@ const styles = StyleSheet.create({
   },
   section: { gap: 4 },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: "700",
     color: "#5a4a20",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
-  sectionText: { fontSize: 14, color: "#3a2e10", lineHeight: 20 },
-  bulletItem: { fontSize: 14, color: "#3a2e10", lineHeight: 20 },
+  sectionText: { fontSize: 16, color: "#3a2e10", lineHeight: 22 },
+  bulletItem: { fontSize: 16, color: "#3a2e10", lineHeight: 22 },
 });

@@ -1,16 +1,11 @@
 {
   "expo": {
-    "name": "Plant Recon",
-    "slug": "plant-recon",
+    "name": "Olho Verde",
+    "slug": "olho-verde",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#1a7a4a"
-    },
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
@@ -40,6 +35,14 @@
         "expo-image-picker",
         {
           "photosPermission": "Usamos a galeria para selecionar fotos de plantas."
+        }
+      ],
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "resizeMode": "contain",
+          "backgroundColor": "#1a7a4a"
         }
       ]
     ]

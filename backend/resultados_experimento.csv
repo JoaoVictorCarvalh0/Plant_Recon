@@ -1,0 +1,10 @@
+foto,rodada,identificada,especie,genero,confianca,e_pimenta,saudavel,prob_saudavel,doenca_principal,prob_doenca,tempo_plantnet_s,tempo_kindwise_s,erro
+pimenta-de-cheiro.png,1,True,Capsicum chinense Jacq.,Capsicum,63.9,True,,,,,2.985,,
+pimenta-de-cheiro.png,2,True,Capsicum chinense Jacq.,Capsicum,63.9,True,,,,,2.675,,
+pimenta-de-cheiro.png,3,True,Capsicum chinense Jacq.,Capsicum,63.9,True,,,,,2.697,,
+pimenta-rosa.jpg,1,True,Schinus terebinthifolius Raddi,Schinus,61.1,False,,,,,1.995,,
+pimenta-rosa.jpg,2,True,Schinus terebinthifolius Raddi,Schinus,61.1,False,,,,,1.876,,
+pimenta-rosa.jpg,3,True,Schinus terebinthifolius Raddi,Schinus,61.1,False,,,,,1.845,,
+tomate-organico.jpg,1,True,Lycopersicon esculentum Mill.,Lycopersicon,22.7,False,,,,,1.413,,
+tomate-organico.jpg,2,True,Lycopersicon esculentum Mill.,Lycopersicon,22.7,False,,,,,1.317,,
+tomate-organico.jpg,3,True,Lycopersicon esculentum Mill.,Lycopersicon,22.7,False,,,,,1.341,,

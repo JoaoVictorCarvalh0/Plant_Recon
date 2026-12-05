@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     color: "rgba(255,255,255,0.9)",
-    fontSize: 14,
+    fontSize: 16,
     marginTop: 12,
     backgroundColor: "rgba(0,0,0,0.35)",
     paddingHorizontal: 12,

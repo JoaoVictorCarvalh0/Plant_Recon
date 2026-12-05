@@ -1,4 +1,4 @@
-# 🌿 Plant Recon
+# 🌿 Olho Verde
 
 App de reconhecimento de espécies e diagnóstico de doenças em plantas, com foco em **pimenta**. O usuário fotografa a planta e a IA identifica a espécie e detecta possíveis doenças com sugestões de tratamento.
 

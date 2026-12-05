@@ -12,12 +12,17 @@ async def identify_plant(image_bytes: bytes, filename: str, api_key: str) -> dic
     async with httpx.AsyncClient(timeout=30.0) as client:
         response = await client.post(
             PLANTNET_BASE_URL,
-            params={"api-key": api_key, "include-related-images": "false"},
+            params={"api-key": api_key, "include-related-images": "false", "lang": "pt"},
             files={"images": (filename, image_bytes, "image/jpeg")},
             data={"organs": ["auto"]},
         )
-        response.raise_for_status()
-        data = response.json()
+        if response.status_code == 404:  # PlantNet responde 404 quando não acha planta na foto
+            data = {}
+        elif not response.is_success:
+            # Mensagem sem a URL: a URL leva a api-key e o erro aparece na tela do app
+            raise ValueError(f"PlantNet API {response.status_code}")
+        else:
+            data = response.json()
 
     results = data.get("results", [])
     if not results:
@@ -40,6 +45,6 @@ async def identify_plant(image_bytes: bytes, filename: str, api_key: str) -> dic
                 "common_names": r.get("species", {}).get("commonNames", []),
                 "confidence": round(r.get("score", 0) * 100, 1),
             }
-            for r in results[:3]
+            for r in results[:4]
         ],
     }
