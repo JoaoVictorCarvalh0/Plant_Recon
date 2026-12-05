@@ -38,7 +38,7 @@ async def main(image_path: str):
                 print(f"  Nomes comuns    : {', '.join(result['common_names'][:3]) or '—'}")
                 print(f"  Família         : {result['family']}")
                 print(f"  Confiança       : {result['confidence']}%")
-                print("\n  Top 3 resultados:")
+                print("\n  Top 4 resultados:")
                 for i, r in enumerate(result.get("top_results", []), 1):
                     print(f"    {i}. {r['scientific_name']} ({r['confidence']}%)")
             else:
